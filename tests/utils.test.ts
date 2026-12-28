@@ -14,20 +14,16 @@ describe('sanitizeModuleClassname', () => {
   })
 
   it('should generate correct class name without line number', () => {
-    const result = sanitizeModuleClassname(
-      'header',
-      'src/components/Header.vue',
-      { ...defaultOptions.separator },
-    )
+    const result = sanitizeModuleClassname('header', 'src/components/Header.vue', {
+      ...defaultOptions.separator,
+    })
     expect(result).toMatch(/^Header__header_[a-z0-9]+$/)
   })
 
   it('should handle files with .module extension correctly', () => {
-    const result = sanitizeModuleClassname(
-      'container',
-      'src/styles/Layout.module.css',
-      { ...defaultOptions.separator },
-    )
+    const result = sanitizeModuleClassname('container', 'src/styles/Layout.module.css', {
+      ...defaultOptions.separator,
+    })
     expect(result).toMatch(/^Layout__container_[a-z0-9]+$/)
   })
 
@@ -46,30 +42,22 @@ describe('sanitizeModuleClassname', () => {
   })
 
   it('should generate same hash for same input', () => {
-    const result1 = sanitizeModuleClassname(
-      'button',
-      'src/components/Button.vue',
-      { ...defaultOptions.separator },
-    )
-    const result2 = sanitizeModuleClassname(
-      'button',
-      'src/components/Button.vue',
-      { ...defaultOptions.separator },
-    )
+    const result1 = sanitizeModuleClassname('button', 'src/components/Button.vue', {
+      ...defaultOptions.separator,
+    })
+    const result2 = sanitizeModuleClassname('button', 'src/components/Button.vue', {
+      ...defaultOptions.separator,
+    })
     expect(result1).toBe(result2)
   })
 
   it('should generate different hashes for different paths', () => {
-    const result1 = sanitizeModuleClassname(
-      'button',
-      'src/components/Button.vue',
-      { ...defaultOptions.separator },
-    )
-    const result2 = sanitizeModuleClassname(
-      'button',
-      'src/elements/Button.vue',
-      { ...defaultOptions.separator },
-    )
+    const result1 = sanitizeModuleClassname('button', 'src/components/Button.vue', {
+      ...defaultOptions.separator,
+    })
+    const result2 = sanitizeModuleClassname('button', 'src/elements/Button.vue', {
+      ...defaultOptions.separator,
+    })
     expect(result1).not.toBe(result2)
   })
 
@@ -98,28 +86,13 @@ describe('sanitizeModuleClassname', () => {
 
   it('should produce the same class name regardless of Windows path separator style', () => {
     const separator = { ...defaultOptions.separator }
-    const forwardSlashes =
-      'C:/Users/dev/project/src/components/EventCard.module.sass'
-    const backslashes =
-      'C:\\Users\\dev\\project\\src\\components\\EventCard.module.sass'
-    const mixedSeparators =
-      'C:\\Users\\dev/project\\src\\components\\EventCard.module.sass'
+    const forwardSlashes = 'C:/Users/dev/project/src/components/EventCard.module.sass'
+    const backslashes = 'C:\\Users\\dev\\project\\src\\components\\EventCard.module.sass'
+    const mixedSeparators = 'C:\\Users\\dev/project\\src\\components\\EventCard.module.sass'
 
-    const forwardResult = sanitizeModuleClassname(
-      'Root',
-      forwardSlashes,
-      separator,
-    )
-    const backslashResult = sanitizeModuleClassname(
-      'Root',
-      backslashes,
-      separator,
-    )
-    const mixedResult = sanitizeModuleClassname(
-      'Root',
-      mixedSeparators,
-      separator,
-    )
+    const forwardResult = sanitizeModuleClassname('Root', forwardSlashes, separator)
+    const backslashResult = sanitizeModuleClassname('Root', backslashes, separator)
+    const mixedResult = sanitizeModuleClassname('Root', mixedSeparators, separator)
 
     expect(backslashResult).toBe(forwardResult)
     expect(mixedResult).toBe(forwardResult)

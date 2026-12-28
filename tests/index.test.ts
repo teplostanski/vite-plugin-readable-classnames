@@ -1,11 +1,10 @@
-import type { UserConfig } from 'vite'
+import type { ConfigPluginContext, Plugin, UserConfig } from 'vite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Warnings } from '../src/constants.js'
 import readableClassnames from '../src/index.js'
 
 describe('readableClassnames', () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let consoleSpy: any
+  let consoleSpy: ReturnType<typeof vi.spyOn>
   let originalVitest: string | undefined
 
   beforeEach(() => {
@@ -20,9 +19,19 @@ describe('readableClassnames', () => {
     vi.clearAllMocks()
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function callPluginConfig(plugin: any, config: UserConfig) {
-    return plugin.config(config, { command: 'serve', mode: 'development' })
+  function callPluginConfig(plugin: Plugin, config: UserConfig) {
+    const configHook = plugin.config
+
+    if (!configHook) {
+      throw new Error('Plugin does not define a config hook')
+    }
+
+    const handler = typeof configHook === 'function' ? configHook : configHook.handler
+
+    return handler.call({} as ConfigPluginContext, config, {
+      command: 'serve',
+      mode: 'development',
+    }) as UserConfig
   }
 
   it('should create plugin with correct name', () => {
@@ -54,17 +63,15 @@ describe('readableClassnames', () => {
   it('should configure generateScopedName correctly without lineNumber', () => {
     const plugin = readableClassnames()
     const result = callPluginConfig(plugin, {})
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')
 
-    if (generateScopedName) {
-      const name = generateScopedName(
-        'button',
-        'src/Button.vue',
-        '.button { color: red; }',
-      )
+    if (typeof generateScopedName === 'function') {
+      const name = generateScopedName('button', 'src/Button.vue', '.button { color: red; }')
       expect(name).toMatch(/^Button__button_[a-z0-9]+$/)
     }
   })
@@ -73,17 +80,15 @@ describe('readableClassnames', () => {
     const separator = { beforeClassName: '--' }
     const plugin = readableClassnames({ separator })
     const result = callPluginConfig(plugin, {})
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')
 
-    if (generateScopedName) {
-      const name = generateScopedName(
-        'button',
-        'src/Button.vue',
-        '.button { color: red; }',
-      )
+    if (typeof generateScopedName === 'function') {
+      const name = generateScopedName('button', 'src/Button.vue', '.button { color: red; }')
       expect(name).toMatch(/^Button--button_[a-z0-9]+$/)
     }
   })
@@ -92,17 +97,15 @@ describe('readableClassnames', () => {
     const separator = { beforeHash: '--' }
     const plugin = readableClassnames({ separator })
     const result = callPluginConfig(plugin, {})
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')
 
-    if (generateScopedName) {
-      const name = generateScopedName(
-        'button',
-        'src/Button.vue',
-        '.button { color: red; }',
-      )
+    if (typeof generateScopedName === 'function') {
+      const name = generateScopedName('button', 'src/Button.vue', '.button { color: red; }')
       expect(name).toMatch(/^Button__button--[a-z0-9]+$/)
     }
   })
@@ -111,17 +114,15 @@ describe('readableClassnames', () => {
     const separator = { beforeLineNumber: '--' }
     const plugin = readableClassnames({ separator, lineNumber: true })
     const result = callPluginConfig(plugin, {})
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')
 
-    if (generateScopedName) {
-      const name = generateScopedName(
-        'button',
-        'src/Button.vue',
-        '.button { color: red; }',
-      )
+    if (typeof generateScopedName === 'function') {
+      const name = generateScopedName('button', 'src/Button.vue', '.button { color: red; }')
       expect(name).toMatch(/^Button__button_[a-z0-9]+--1$/)
     }
   })
@@ -129,12 +130,14 @@ describe('readableClassnames', () => {
   it('should add line number when lineNumber option is enabled', () => {
     const plugin = readableClassnames({ lineNumber: true })
     const result = callPluginConfig(plugin, {})
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')
 
-    if (generateScopedName) {
+    if (typeof generateScopedName === 'function') {
       const css = `
         .other { color: blue; }
         .button { color: red; }
@@ -158,15 +161,15 @@ describe('readableClassnames', () => {
     }
 
     const result = callPluginConfig(plugin, existingConfig)
-    expect(result.css?.preprocessorOptions?.scss?.additionalData).toBe(
-      '@import "./vars.scss";',
-    )
+    expect(result.css?.preprocessorOptions?.scss?.additionalData).toBe('@import "./vars.scss";')
   })
 
   it('should handle missing css.modules in config', () => {
     const plugin = readableClassnames()
     const result = callPluginConfig(plugin, { css: {} })
-    const generateScopedName = result.css?.modules?.generateScopedName
+    const modules = result.css?.modules
+    const generateScopedName =
+      modules && typeof modules === 'object' ? modules.generateScopedName : undefined
 
     expect(generateScopedName).toBeDefined()
     expect(typeof generateScopedName).toBe('function')

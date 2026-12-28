@@ -11,24 +11,16 @@ import {
 import type { DeepPartial } from './types'
 
 function getHash(input: string): string {
-  return createHash(Hash.Algorithm)
-    .update(input)
-    .digest('hex')
-    .slice(0, Hash.Length)
+  return createHash(Hash.Algorithm).update(input).digest('hex').slice(0, Hash.Length)
 }
 
 export function getLineNumber(cssData: string, className: string): number {
   const lines = cssData.split(Css.LineSeparator)
   const match = new RegExp(`\\.${className}\\b`)
-  return (
-    lines.findIndex((line) => match.test(line)) + Css.OneBasedLineNumberOffset
-  )
+  return lines.findIndex(line => match.test(line)) + Css.OneBasedLineNumberOffset
 }
 
-export function deepMerge<T>(
-  defaultOptions: T,
-  userOptions: DeepPartial<T>,
-): T {
+export function deepMerge<T>(defaultOptions: T, userOptions: DeepPartial<T>): T {
   const result = { ...defaultOptions }
 
   for (const key in userOptions) {
@@ -71,8 +63,7 @@ export function sanitizeModuleClassname(
   const pathHash = getHash(dir)
   const classname = `${baseFilename}${separator.beforeClassName}${name}`
   const hash = `${separator.beforeHash}${getHash(`${pathHash}${Hash.InputSeparator}${classname}`)}`
-  const lineInfo =
-    lineNumber !== undefined ? `${separator.beforeLineNumber}${lineNumber}` : ''
+  const lineInfo = lineNumber !== undefined ? `${separator.beforeLineNumber}${lineNumber}` : ''
 
   return `${classname}${hash}${lineInfo}`
 }

@@ -1,10 +1,5 @@
 import type { Plugin, UserConfig } from 'vite'
-import {
-  defaultOptions,
-  GENERATE_SCOPED_NAME,
-  PLUGIN_NAME,
-  Warnings,
-} from './constants'
+import { defaultOptions, GENERATE_SCOPED_NAME, PLUGIN_NAME, Warnings } from './constants'
 import type { DeepPartial, Options } from './types'
 import { deepMerge, getLineNumber, sanitizeModuleClassname } from './utils'
 
@@ -20,9 +15,7 @@ import { deepMerge, getLineNumber, sanitizeModuleClassname } from './utils'
  * @prop {string} `options.separator.beforeLineNumber` - @default '-'
  * @returns {Plugin} A Vite plugin object with a custom configuration for CSS modules.
  */
-export default function readableClassnames(
-  userOptions: DeepPartial<Options> = {},
-): Plugin {
+export default function readableClassnames(userOptions: DeepPartial<Options> = {}): Plugin {
   return {
     name: PLUGIN_NAME,
     config(config: UserConfig): UserConfig {
@@ -35,11 +28,7 @@ export default function readableClassnames(
         return {} as UserConfig
       }
 
-      if (
-        cssModules &&
-        GENERATE_SCOPED_NAME in cssModules &&
-        cssModules[GENERATE_SCOPED_NAME]
-      ) {
+      if (cssModules && GENERATE_SCOPED_NAME in cssModules && cssModules[GENERATE_SCOPED_NAME]) {
         console.warn(Warnings.GenerateScopedName)
       }
 
@@ -48,15 +37,8 @@ export default function readableClassnames(
         modules: {
           ...cssModules,
           generateScopedName: (name: string, filename: string, css: string) => {
-            const lineNumber = options.lineNumber
-              ? getLineNumber(css, name)
-              : undefined
-            return sanitizeModuleClassname(
-              name,
-              filename,
-              options.separator,
-              lineNumber,
-            )
+            const lineNumber = options.lineNumber ? getLineNumber(css, name) : undefined
+            return sanitizeModuleClassname(name, filename, options.separator, lineNumber)
           },
         },
       }
